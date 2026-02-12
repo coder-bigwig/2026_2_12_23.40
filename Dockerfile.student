@@ -1,0 +1,48 @@
+﻿FROM jupyter/scipy-notebook:latest
+
+USER root
+
+# Base tools
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    vim \
+    && rm -rf /var/lib/apt/lists/*
+
+USER ${NB_UID}
+
+# Teaching extensions
+RUN pip install --no-cache-dir \
+    jupyterlab-language-pack-zh-CN \
+    nbgrader \
+    jupyterlab_execute_time
+
+# AI assistant dependencies
+RUN pip install --no-cache-dir \
+    openai \
+    langchain \
+    requests
+
+# CV/DL dependencies (CPU)
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
+    torch \
+    torchvision \
+    torchaudio
+
+RUN pip install --no-cache-dir \
+    numpy==1.24.4 \
+    opencv-python==4.11.0.86 \
+    tensorflow-cpu==2.15.1 \
+    ultralytics \
+    transformers \
+    accelerate \
+    timm \
+    sentencepiece
+
+ENV LANG=zh_CN.UTF-8 \
+    LC_ALL=zh_CN.UTF-8
+
+RUN mkdir -p /opt/conda/share/jupyter/lab/settings && \
+    echo '{"@jupyterlab/translation-extension:plugin": {"locale": "zh_CN"}}' > /opt/conda/share/jupyter/lab/settings/overrides.json
+
+WORKDIR /home/jovyan/work
